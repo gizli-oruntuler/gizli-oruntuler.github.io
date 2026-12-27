@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gizli geometrik örüntüler</title>
+<meta name="description" content="Gizli bir desenin gösterilmeden doğrulanması: kart tabanlı sıfır bilgi ispatı ve simetri. TÜBİTAK 2204-A matematik projesi.">
+<meta property="og:title" content="Gizli Geometrik Örüntüler">
+<meta property="og:description" content="Gizli bir desenin gösterilmeden doğrulanması: kart tabanlı sıfır bilgi ispatı ve simetri.">
+<meta property="og:image" content="https://gizli-oruntuler.github.io/thumb.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08191d);--ink:light-dark(#10232a,#e8f2f3);--soft:light-dark(#4a5f66,#a9bfc3);--tq:light-dark(#0e7480,#0c5963);--tq2:light-dark(#e3f3f4,#0f2a30);--lp:light-dark(#173763,#0d2140);--red:light-dark(#c23a2b,#ff7a66);--line:light-dark(#d5e3e5,#1f3a40);--card:light-dark(#f6fafa,#0d2227);--tqx:light-dark(#0e7480,#41b8c4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,system-ui,sans-serif;line-height:1.08;margin:0 0 .5em}
+h2{font-size:clamp(28px,3.4vw,42px)}h3{font-size:19px}
+p{margin:0 0 1em;max-width:68ch}
+a{color:inherit}
+.band{padding-block:clamp(36px,5vw,76px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+button,select,input{font:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:10;background:var(--tq);color:#fff;display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);flex-wrap:wrap}
+nav b{font-family:Sora,sans-serif;font-size:17px;margin-right:auto;display:flex;align-items:center;gap:10px}
+nav .l{display:flex;gap:4px;overflow-x:auto}
+nav .l a{text-decoration:none;padding:8px 10px;border-radius:6px;font-size:15px;white-space:nowrap;flex:none}
+nav .l a:hover{background:rgba(255,255,255,.15)}nav .l a.on{background:rgba(255,255,255,.22)}
+@media(max-width:700px){nav{position:static}nav .l{flex-wrap:wrap;overflow:visible}}
+</style>
+<nav>
+  <b><svg width="26" height="26" viewBox="-10 -10 20 20" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.6"><rect x="-6" y="-6" width="12" height="12"/><rect x="-6" y="-6" width="12" height="12" transform="rotate(45)"/></g></svg>Gizli Geometrik Örüntüler</b>
+  <div class="l">
+    <a href="#video">Video</a><a href="#dene">Kendin dene</a><a href="#nasil">Nasıl çalışır</a><a href="#motifler">Motifler</a><a href="#bulgular">Bulgular</a><a href="#materyaller">Materyaller</a>
+  </div>
+</nav>
+
+<style>
+.hero{background:var(--tq);color:#fff;position:relative;overflow:hidden}
+.hero svg.pat{position:absolute;inset:0;width:100%;height:100%;opacity:.13}
+.hero .in{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(34px,4.6vw,54px);font-weight:700}
+.hero p{font-size:18px;color:#e6f6f7}
+.hero .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.hero .go a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:8px;text-decoration:none;font-weight:600;background:#fff;color:var(--lp)}
+.hero .go a+a{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.7)}
+.stage{border-radius:16px;overflow:hidden;background:#0b1d33;box-shadow:0 22px 50px rgba(0,0,0,.35);position:relative;aspect-ratio:4/3}
+.stage canvas{width:100%;height:100%;display:block}
+.sbar{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.sbar .nm{margin-right:auto;font-size:15px;color:#e6f6f7}
+.sbar .nm b{display:block;font-family:Sora,sans-serif;font-size:19px;color:#fff}
+.sbar button{min-width:44px;min-height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;cursor:pointer;padding:0 12px;font-size:15px}
+.sbar button.on{background:#fff;color:var(--lp)}
+@media(max-width:860px){.hero .in{grid-template-columns:minmax(0,1fr)}.hero .in>div:last-child{order:-1}}
+.snot{font-size:13.5px;color:#cfeaec;margin-top:6px}
+</style>
+<header class="band hero" id="giris">
+  <svg class="pat" aria-hidden="true"><defs><pattern id="yildiz" width="64" height="64" patternUnits="userSpaceOnUse"><g transform="translate(32 32)" fill="none" stroke="#fff" stroke-width="1.4"><rect x="-16" y="-16" width="32" height="32"/><rect x="-16" y="-16" width="32" height="32" transform="rotate(45)"/><circle r="6"/></g><path d="M0 0L64 64M64 0L0 64" stroke="#fff" stroke-width=".6"/></pattern></defs><rect width="100%" height="100%" fill="url(#yildiz)"/></svg>
+  <div class="in">
+    <div>
+      <h1>Web sitemize hoş geldiniz</h1>
+      <p>Burada sizlere gizli bir desenin, desen hiç gösterilmeden nasıl doğrulanabileceğini anlatacağız. Önce projede kullandığımız desenleri tanıyın: her motif önce temsilî çizimiyle belirir, sonra projede kullandığımız ızgara hâline dönüşür.</p>
+      <p>Simetri, doğrulama için gereken kartları azaltabilir. Azalmayı grubun büyüklüğünden çok, grubun hücreleri ve satırları nasıl eşlediği belirler.</p>
+      <div class="go"><a href="#video">Videoyu izle</a><a href="#dene">Kendin dene</a></div>
+    </div>
+    <div>
+      <div class="stage"><canvas id="sahne" aria-label="Motiflerin temsilî çizimden ızgaraya dönüşümü"></canvas></div>
+      <div class="sbar">
+        <div class="nm" aria-live="polite"><b id="mAd">Selçuklu yıldızı</b><span id="mBilgi">Temsilî çizim</span></div>
+        <span id="noktalar" style="display:flex;gap:6px"></span>
+        <button type="button" id="durdur" aria-label="Animasyonu durdur"></button>
+      </div>
+      <div class="snot">Çizimler, motiflerin geleneksel biçimine göre hazırlanmış temsilî çizimlerdir; tek tek eserlerin kopyası değildir.</div>
+    </div>
+  </div>
+</header>
+
+<style>
+#video{background:var(--lp);color:#fff}
+#video .in{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,56px);align-items:center}
+#video p{color:#dbe5f4}
+.vid{border-radius:14px;overflow:hidden;box-shadow:0 22px 50px rgba(0,0,0,.35);background:#0b1730;aspect-ratio:16/9}
+.vid video{width:100%;height:100%;display:block}
+.facts{display:grid;gap:18px;margin-top:18px}
+.facts div{border-left:3px solid var(--red);padding-left:14px}
+.facts strong{display:block;font-family:Sora,sans-serif;font-size:30px;line-height:1.1}
+.facts span{font-size:15px;color:#c9d6ea}
+@media(max-width:860px){#video .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="video">
+  <div class="in">
+    <div class="vid"><video controls playsinline preload="metadata" poster="tanitim.jpg" src="tanitim.mp4" aria-label="Projenin tanıtım videosu"></video></div>
+    <div>
+      <h2>Projeyi 70 saniyede izleyin</h2>
+      <p>Kapalı oyun kartlarıyla, gizli bir desenin satır ve sütun kurallarına uyduğu desen gösterilmeden kanıtlanır. Videoda taahhüt, karıştırma ve kontrol adımlarını ve simetrinin kazandırdığı kartları görebilirsiniz.</p>
+      <p>Videodan sonra aşağıdaki “Kendin dene” bölümünde aynı hesapları kendi deseniniz için yapabilirsiniz.</p>
+        </div>
+  </div>
+</section>
+
+<style>
+#dene{background:var(--bg)}
+.tool{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.bar label{font-size:14px;color:var(--soft)}
+select,.btn{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;cursor:pointer;font-size:16px}
+.btn.on{background:var(--lp);color:#fff;border-color:var(--lp)}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff}
+.groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.groups button{min-height:52px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;padding:4px}
+.groups button b{font-family:Sora,sans-serif;font-size:17px}
+.groups button span{font-size:12.5px;color:var(--soft)}
+.groups button.on{background:var(--tq);border-color:var(--tq);color:#fff}.groups button.on span{color:#d9f1f3}
+.board{display:grid;gap:3px;align-items:end;user-select:none;touch-action:none;max-width:620px}
+.board .cl{font-size:12.5px;color:var(--soft);text-align:center;line-height:1.15;font-variant-numeric:tabular-nums}
+.board .rl{font-size:12.5px;color:var(--soft);text-align:right;padding-right:6px;align-self:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cell{aspect-ratio:1;border:0;border-radius:3px;cursor:pointer;padding:0;position:relative}
+.cell.bad{outline:3px solid var(--red);outline-offset:-3px}
+.cell.rep::after{content:"";position:absolute;inset:auto 0 -3px 0;height:2px}
+.res{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.st{display:flex;gap:10px;align-items:baseline;margin-bottom:6px}
+.st strong{font-family:Sora,sans-serif;font-size:22px}
+.ok{color:var(--tqx)}.no{color:var(--red)}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.kv div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.kv strong{display:block;font-family:Sora,sans-serif;font-size:24px}
+.kv span{font-size:13px;color:var(--soft)}
+.rows{display:grid;gap:8px;margin-top:8px}
+.rw{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px}
+.rw i{display:block;height:16px;border-radius:4px;background:var(--line)}
+.rw i b{display:block;height:100%;border-radius:4px}
+.rw em{font-style:normal;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.small{font-size:13.5px;color:var(--soft)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;margin-top:6px;cursor:pointer}.chk input{width:20px;height:20px}
+.how{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.how summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}.how p{font-size:14px;margin:.4em 0}
+#cozum strong{font-family:Sora,sans-serif;font-size:18px;color:var(--ink)}
+</style>
+<section class="band" id="dene">
+  <div class="in">
+    <h2>Kendin dene</h2>
+    <p>Izgaraya bir desen çiz ya da galeriden bir motif seç. Bir simetri grubu seçtiğinde aynı yörüngedeki hücreler aynı renkle gösterilir ve tek tıklamayla birlikte boyanır. Sağdaki panel, deseni açıklamadan doğrulamak için gereken kartları hesaplar.</p>
+    <div class="tool">
+      <div>
+        <div class="bar">
+          <label for="boyut">Izgara</label>
+          <select id="boyut"></select>
+          <label for="hazir">Motif</label>
+          <select id="hazir"></select>
+        </div>
+        <div class="groups" id="gruplar"></div>
+        <div class="bar">
+          <button class="btn on" id="kalemY" type="button">Yörüngeyi boya</button>
+          <button class="btn" id="kalemH" type="button">Tek hücre</button>
+          <button class="btn" id="renkler" type="button">Yörünge renkleri</button>
+          <button class="btn" id="geri" type="button">Geri al</button>
+          <button class="btn" id="temizle" type="button">Temizle</button>
+          <button class="btn" id="rastgele" type="button">Rastgele simetrik</button>
+        </div>
+        <div class="board" id="tahta" aria-label="Desen ızgarası"></div>
+        <p class="small" style="margin-top:10px">Satırların solunda ve sütunların üstünde herkese açık ipuçları (siyah blokların uzunlukları) yazar; desenin kendisi gizli kalır.</p>
+      </div>
+      <div class="res" aria-live="polite">
+        <div class="st"><strong id="durum">–</strong></div>
+        <div class="small" id="durum2"></div>
+        <div class="kv">
+          <div><strong id="kYor">–</strong><span>hücre yörüngesi</span></div>
+          <div><strong id="kDog">–</strong><span>kontrol edilecek doğru</span></div>
+          <div><strong id="kSim">–</strong><span>desenin en büyük simetri grubu</span></div>
+        </div>
+        <h3>Gereken kart sayısı</h3>
+        <div class="rows" id="kartlar"></div>
+        <h3 style="margin-top:18px">Gereken karıştırma sayısı</h3>
+        <div class="rows" id="karis"></div>
+        <label class="chk"><input type="checkbox" id="dengeli"> Temsilci doğruları dengeli seç (satır ve sütun karışık)</label>
+        <h3 style="margin-top:18px">Çözüm sayısı ve bilgi azalımı</h3>
+        <div id="cozum" class="small"></div>
+        <details class="how"><summary>Nasıl hesaplanıyor?</summary>
+          <p>|<i>Z</i>/<i>G</i>| hücre yörüngesi sayısı, |<i>R</i>| temsilci doğru sayısıdır; <i>r</i><sub>satır</sub> ve <i>r</i><sub>sütun</sub> temsilciler arasındaki satır ve sütun sayısıdır (|<i>R</i>| = <i>r</i><sub>satır</sub> + <i>r</i><sub>sütun</sub>). <i>U</i> = <i>n</i>|<i>R</i>| − <i>r</i><sub>satır</sub><i>r</i><sub>sütun</sub> temsilci doğrulardaki farklı hücre sayısı, <i>w</i> beyaz hücre sayısıdır.</p>
+          <p>Kart: simetrisiz <i>K</i>₀ = 2<i>n</i>² + 2<i>n</i> + 6 (Ruangwises, 2023); Varyant A 2|<i>Z</i>/<i>G</i>| + 4<i>n</i> + 8; Varyant B 2<i>U</i> + 2<i>n</i> + 8.</p>
+          <p>Karıştırma: simetrisiz <i>n</i>² + 4<i>n</i> + 2<i>w</i>; Varyant A <i>n</i>|<i>R</i>| + 3|<i>R</i>| + <i>w</i><sub>R</sub>; Varyant B |<i>Z</i>/<i>G</i>| + 2|<i>R</i>| + <i>w</i><sub>R</sub> (<i>w</i><sub>R</sub>: temsilci doğrulardaki beyaz hücreler).</p>
+          <p>Varyant A kopyaları her doğrunun kontrolünden hemen önce üretip kartları yeniden kullanır; Varyant B bir yörüngenin bütün kopyalarını tek karıştırmada üretir. Değerler başarıyla tamamlanan bir protokol akışı içindir. Bilgi azalımı <i>I</i> = log₂(çözüm sayısı / simetrik çözüm sayısı) bittir.</p>
+        </details>
+        <div class="bar" style="margin:0"><button class="btn" id="indirPng" type="button" hidden>Deseni PNG olarak indir</button><button class="btn" id="indirCsv" type="button" hidden>Sayıları CSV olarak indir</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#nasil{background:var(--lp);color:#fff}
+#nasil p{color:#dbe5f4}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,26px);margin-top:26px}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps div{background:rgba(255,255,255,.07);border-radius:14px;padding:18px}
+.steps svg{width:100%;height:96px;display:block;margin-bottom:12px}
+.steps h3{color:#fff}
+.steps p{font-size:15px;margin:0}
+.thm{margin-top:26px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:center}
+.thm strong{font-family:Sora,sans-serif;font-size:clamp(22px,2.6vw,30px);display:block;line-height:1.2}
+@media(max-width:760px){.thm{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="nasil">
+  <div class="in">
+    <h2>Nasıl çalışır</h2>
+    <p>Kanıtlayıcı deseni bilir; doğrulayıcı yalnızca satır ve sütun ipuçlarını görür. Kartların sırtları aynıdır, bu yüzden kapalı bir kartın ne olduğu anlaşılamaz.</p>
+    <div class="steps">
+      <div>
+        <svg viewBox="0 0 200 96" aria-hidden="true"><g><rect x="40" y="18" width="44" height="62" rx="5" fill="#fbf8f0"/><text x="62" y="58" text-anchor="middle" font-size="28" fill="#111">♣</text><rect x="92" y="18" width="44" height="62" rx="5" fill="#fbf8f0"/><text x="114" y="58" text-anchor="middle" font-size="28" fill="#c23a2b">♥</text><rect x="148" y="30" width="34" height="46" rx="4" fill="#2a56a6" stroke="#fff" stroke-width="1.5"/></g></svg>
+        <h3>1. Taahhüt</h3><p>Her hücre yörüngesi için bir kart çifti kapalı olarak konur: siyah ♣♥, beyaz ♥♣.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 200 96" aria-hidden="true"><g fill="#2a56a6" stroke="#fff" stroke-width="1.5"><rect x="30" y="20" width="34" height="46" rx="4"/><rect x="38" y="28" width="34" height="46" rx="4"/><rect x="100" y="20" width="34" height="46" rx="4"/><rect x="108" y="28" width="34" height="46" rx="4"/></g><path d="M80 50h14" stroke="#fff" stroke-width="2.5" marker-end="url(#ok)"/><defs><marker id="ok" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#fff"/></marker></defs></svg>
+        <h3>2. Kopyalama</h3><p>Kontrol için gereken kopyalar herkesin önünde üretilir; açılan kart gizli renk hakkında bilgi vermez.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 200 96" aria-hidden="true"><ellipse cx="100" cy="56" rx="78" ry="30" fill="#2f7fd8"/><ellipse cx="100" cy="52" rx="78" ry="30" fill="#4a9ae8"/><g fill="#1a3c80" stroke="#fff" stroke-width="1.2"><rect x="44" y="40" width="22" height="16" rx="3"/><rect x="90" y="28" width="22" height="16" rx="3"/><rect x="134" y="40" width="22" height="16" rx="3"/><rect x="90" y="60" width="22" height="16" rx="3"/></g><path d="M170 30a70 30 0 0 1 4 18" fill="none" stroke="#fff" stroke-width="2.5" marker-end="url(#ok)"/></svg>
+        <h3>3. Karıştırma</h3><p>Döner tabla kapalıyken rastgele döndürülür. Kaydırma miktarını kimse bilmez.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 200 96" aria-hidden="true"><g><rect x="18" y="24" width="30" height="44" rx="4" fill="#fbf8f0"/><text x="33" y="54" text-anchor="middle" font-size="20" fill="#111">♣</text><rect x="54" y="24" width="30" height="44" rx="4" fill="#fbf8f0"/><text x="69" y="54" text-anchor="middle" font-size="20" fill="#111">♣</text><rect x="90" y="24" width="30" height="44" rx="4" fill="#fbf8f0"/><text x="105" y="54" text-anchor="middle" font-size="20" fill="#c23a2b">♥</text><rect x="126" y="24" width="30" height="44" rx="4" fill="#fbf8f0"/><text x="141" y="54" text-anchor="middle" font-size="20" fill="#111">♣</text><rect x="162" y="24" width="30" height="44" rx="4" fill="#fbf8f0"/><text x="177" y="54" text-anchor="middle" font-size="20" fill="#111">♣</text></g></svg>
+        <h3>4. Kontrol</h3><p>Temsilci satır karıştırıldıktan sonra açılır. Yalnızca blok yapısı görünür, hangi hücrenin siyah olduğu görünmez.</p>
+      </div>
+    </div>
+    <div class="thm">
+      <strong>Aktarım teoremi: temsilci doğru doğruysa, yörüngesindeki bütün doğrular da doğrudur.</strong>
+      <p style="margin:0">Desen açıklanan simetri grubu altında değişmezse ve ipuçları bu simetriyle uyumluysa, her doğru yörüngesinden yalnızca birini kontrol etmek yeter. 9 × 9 ızgarada tam kare simetrisi (D₄) altında 18 doğru yerine 5 doğru kontrol edilir.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+#motifler{background:var(--tq2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 20px}
+.chips button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chips button.on{background:var(--red);border-color:var(--red);color:#fff}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.gal button{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;text-align:left;color:var(--ink)}
+.gal button:hover{border-color:var(--tq)}
+.gal canvas{width:100%;aspect-ratio:1;display:block;border-radius:4px;margin-bottom:8px}
+.gal b{display:block;font-size:14.5px;line-height:1.25}
+.gal span{font-size:13px;color:var(--soft)}.gal span .nw{display:block;white-space:nowrap;font-size:inherit}
+</style>
+<section class="band" id="motifler">
+  <div class="in">
+    <h2>Selçuklu yıldızlarından Şenkaya kilimlerine</h2>
+    <p>Projede 40 uygulama deseni hazırlandı: Selçuklu yıldızları, Erzurum–Şenkaya kilim motifleri, mozaikler, kar taneleri ve matematiksel piksel resimleri. Desenler tek tek eserlerin ölçümü değil, tipik temel biçimlere göre projede hazırlanan ızgara tasarımlarıdır. Bir motife tıkla, “Kendin dene” bölümünde açılsın.</p>
+    <div class="chips" id="sinif"></div>
+    <div class="gal" id="galeri"></div>
+  </div>
+</section>
+
+<style>
+#bulgular{background:var(--bg)}
+.big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:26px 0}
+@media(max-width:860px){.big{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.big div{border-top:4px solid var(--tqx);padding-top:12px}
+.big div.hot{border-color:var(--red)}
+.big strong{display:block;font-family:Sora,sans-serif;font-size:clamp(30px,3.6vw,44px);line-height:1.05}
+.big span{font-size:15px;color:var(--soft)}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);margin-top:10px}
+@media(max-width:860px){.cmp{grid-template-columns:minmax(0,1fr)}}
+.hb{display:grid;grid-template-columns:9em minmax(0,1fr) 3.5em;gap:12px;align-items:center;margin-bottom:12px;font-size:15px}
+.hb i{height:26px;border-radius:5px;background:var(--line);display:block}
+.hb i b{display:block;height:100%;border-radius:5px}
+.lim{margin-top:28px;background:var(--tq2);border-radius:14px;padding:20px 22px}.lim p{margin:0;max-width:none}
+.hb em{font-style:normal;font-family:Sora,sans-serif;font-weight:600;font-size:18px;text-align:right}
+</style>
+<section class="band" id="bulgular">
+  <div class="in">
+    <h2>Simetri kartları azaltır, ama bunun bir bedeli vardır</h2>
+    <p>Kart sayısı, grubun mertebesinden çok grubun hücreler ve doğrular üzerindeki etkisine bağlıdır. Simetrinin açıklanması olası çözüm kümesini büyütmez; bazı ipuçlarında deseni tek başına belirler. Bu, sıfır bilgi özelliğini bozmaz, çünkü simetri baştan açık bilgidir. Birim grup dışındaki her simetride, “önce satırlar” kuralıyla 7 × 7'den, dengeli seçimle 9 × 9'dan büyük her ızgarada iki varyant arasında kart–karıştırma ödünleşimi vardır.</p>
+    <div class="big">
+      <div class="hot"><strong>60 kart</strong><span>8 × 8, D₄ altında Varyant A; simetrisiz protokolde 150</span></div>
+      <div><strong>%79</strong><span>daha az karıştırma: 8 × 8, D₄ altında Varyant B, rastgele desenlerde ortalama. İki varyanttan biri seçilir; ikisinin kazancı birlikte alınamaz</span></div>
+      <div><strong>0</strong><span>hatalı kabul: uzunluğu 9'a kadar bütün doğru–ipucu çiftlerinde (65 944) tam arama</span></div>
+      <div><strong>105</strong><span>fiziksel set denemesi; geçerli desenle bir doğrulama yaklaşık 5,5 dakika</span></div>
+    </div>
+    <div class="cmp">
+      <div>
+        <h3>8 × 8 ızgara, tam kare simetrisi: kart sayısı</h3>
+        <div id="cmpK"></div>
+      </div>
+      <div>
+        <h3>Aynı mertebe, farklı kazanç: 8 × 8, Varyant A</h3>
+        <div id="cmpG"></div>
+        <p class="small">Üçü de 2. mertebeden grup; köşegen yansıması satırları sütunlarla eşleyerek kontrol edilecek doğru sayısını yarıya indirir, eksen yansıması indirmez.</p>
+      </div>
+    </div>
+    <div class="lim"><h3>Sınırlılıklar</h3><p>Sonuçlar ideal kart modeli ve protokole uyan bir doğrulayıcı için geçerlidir. Yalnızca kare ızgaralar ve siyah-beyaz desenler incelenmiştir. Fiziksel denemeler setin uygulanabilirliğini gösterir; elle yapılan karıştırmaların kuramsal rastgelelik varsayımını tam sağladığını göstermez. Galerideki 40 kayıttan ikisi (P02, P07) aynı ızgarayı verdiği için 39 farklı ızgara vardır.</p></div>
+  </div>
+</section>
+
+<style>
+#materyaller{background:var(--lp);color:#fff}
+#materyaller p{color:#dbe5f4}
+.mat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+@media(max-width:860px){.mat{grid-template-columns:minmax(0,1fr)}}
+.mat div{background:rgba(255,255,255,.07);border-radius:14px;padding:20px}
+.mat h3{color:#fff}
+.mat ul{margin:0;padding-left:1.1em;color:#dbe5f4;font-size:15px}
+.mat .btn{margin-top:14px;background:#fff;color:var(--lp);border-color:#fff}
+#indirNot{font-size:14px;color:#c6d4ea;margin-top:16px}
+</style>
+<section class="band" id="materyaller">
+  <div class="in">
+    <h2>Seti kendi okulunda kur</h2>
+    <p>Set sıradan malzemelerle, düşük maliyetle yeniden üretilebilir. Kartlar kartona basılır ve sırtları aynı opak kılıflara konur; yardımcı parçalar 3B yazıcıda basılır.</p>
+    <div class="mat">
+      <div>
+        <h3>Kart şablonu</h3>
+        <ul><li>36 ♣, 45 ♥, 9 ♠ ve 9 ♦ kart</li><li>66 × 91 mm kart ölçüsü</li><li>A4 karton, gerçek boyut baskı</li></ul>
+        <button class="btn" id="indirSablon" type="button" hidden>Kart şablonunu indir (SVG)</button>
+      </div>
+      <div>
+        <h3>3B baskı parçaları</h3>
+        <ul><li>12 oyun tahtası modülü</li><li>Döner tabla, taban ve kapak</li><li>Yaklaşık 1,05 kg PLA, 0,2 mm katman</li></ul>
+      </div>
+      <div>
+        <h3>Açık kaynak</h3>
+        <ul><li>Bütün tabloların Python kodu</li><li>Bağımsız R denetimi</li><li>Veri setleri ve başlangıç değerleri</li></ul>
+      </div>
+    </div>
+    <p id="indirNot">Kart şablonu, STL dosyaları, program kodu ve veri setleri açık kaynak deposundadır. Soru ve önerilerinizi de depo üzerinden iletebilirsiniz.</p>
+      <p><a class="gh" href="https://github.com/gizli-oruntuler/gizli-geometrik-oruntuler" target="_blank" rel="noopener">GitHub deposunu aç</a></p>
+  </div>
+</section>
+
+<style>
+footer{background:var(--tq);color:#e3f4f5;font-size:14.5px}
+footer .in{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between}
+footer b{color:#fff;font-family:Sora,sans-serif}
+.gh{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:8px;background:#fff;color:#173763;font-weight:600;text-decoration:none}.gh:hover{background:#e3f3f4}
+footer .ref{flex-basis:100%;font-size:13.5px;color:#cfeaec;border-top:1px solid rgba(255,255,255,.25);padding-top:12px}
+</style>
+<footer class="band" style="padding-block:28px">
+  <div class="in">
+    <div><b>Gizli Geometrik Örüntüler</b><br>TÜBİTAK 2204-A Lise Öğrencileri Araştırma Projeleri · Matematik · Algoritma Tasarımı ve Uygulamaları</div>
+    <div>Son güncelleme: Aralık 2026<br>Site, video ve hesaplayıcı yapay zekâ desteğiyle hazırlanmış, proje ekibince kontrol edilmiştir.</div>
+    <div class="ref"><b>Kaynaklar</b><br>Armstrong, M. A. (1988). <i>Groups and symmetry</i>. Springer.<br>Chien, Y.-F. ve Hon, W.-K. (2010). Cryptographic and physical zero-knowledge proof: From Sudoku to Nonogram. <i>FUN 2010</i> içinde (s. 102–112). Springer.<br>Ergüder, A. A. (2011). Şenkaya Yöresi'nde Bardız, Goşken ve Şabani dokumaları. <i>Arış, 6</i>, 40–59.<br>Mizuki, T. ve Sone, H. (2009). Six-card secure AND and four-card secure XOR. <i>FAW 2009</i> içinde (s. 358–369). Springer.<br>Ruangwises, S. (2023). An improved physical ZKP for Nonogram and Nonogram Color. <i>Journal of Combinatorial Optimization, 45</i>(5), Makale 122.</div>
+  </div>
+</footer>
+
+<script>
+{
+const MOT = [["S01", "Sekiz kollu yıldız {8/3}", "D4", "000000000/000101000/000111000/011111110/001111100/011111110/000111000/000101000/000000000", 74], ["S02", "Sekiz kollu yıldız {8/3}, büyük", "D4", "0000000000000/0000100010000/0000110110000/0000111110000/0111111111110/0011111111100/0001111111000/0011111111100/0111111111110/0000111110000/0000110110000/0000100010000/0000000000000", 116], ["S03", "Sekiz kollu yıldız, dış hat", "D4", "000000000000000/000011000110000/000011101110000/000010111010000/011111111111110/011011101110110/001111000111100/000110000011000/001111000111100/011011101110110/011111111111110/000010111010000/000011101110000/000011000110000/000000000000000", 140], ["S04", "İki kareden yıldız {8/2}", "C4", "00000000000/00000011000/00001111000/01111111000/01111111100/00111111100/00111111110/00011111110/00011110000/00011000000/00000000000", 114], ["S05", "On iki kollu yıldız {12/5}", "D4", "000000000000000/000000010000000/000010010010000/000001010100000/001001111100100/000111111111000/000011111110000/011111111111110/000011111110000/000111111111000/001001111100100/000001010100000/000010010010000/000000010000000/000000000000000", 140], ["S06", "On altı kollu yıldız {16/7}", "D4", "000000000000000/000000000000000/000000101000000/000010101010000/000101111101000/000011111110000/001111111111100/000011111110000/001111111111100/000011111110000/000101111101000/000010101010000/000000101000000/000000000000000/000000000000000", 140], ["S07", "Ortası boş sekizgenli yıldız", "D4", "00000000000/00000000000/00001010000/00001010000/00110001100/00000000000/00110001100/00001010000/00001010000/00000000000/00000000000", 94], ["S08", "Yıldız ve haç kesiti", "D4", "11000100011/11101110111/01011011010/00110001100/01100000110/11000000011/01100000110/00110001100/01011011010/11101110111/11000100011", 94], ["K01", "Çengelli baklava", "D2p", "11000000000/10000100000/00001010000/00010001000/00100000100/01000100010/00100000100/00010001000/00001010000/00000100001/00000000011", 124], ["K02", "Pıtrak", "D4", "001101100/000111000/100111001/111111111/011101110/111111111/100111001/000111000/001101100", 74], ["K03", "Göz", "D4", "000010000/000101000/001000100/010010010/100111001/010010010/001000100/000101000/000010000", 74], ["K04", "Çakmak", "C2", "111111100/100000100/100100100/000100000/000111000/000001000/001001001/001000001/001111111", 126], ["K05", "Bereket", "D4", "00000100000/00001110000/00000100000/00000100000/01000100010/11111111111/01000100010/00000100000/00000100000/00001110000/00000100000", 94], ["K06", "Muska", "D1", "111111111/010000010/001000100/000101000/000010000/000111000/001010100/000010000/000010000", 134], ["K07", "Çengel", "C2", "110000000/100000000/100111000/100010000/110010011/000010001/000111001/000000001/000000011", 126], ["K08", "Suyolu", "C1", "000100000100/001010001010/010001010001/100000100000/000100000100/001010001010/010001010001/100000100000/000100000100/001010001010/010001010001/100000100000", 344], ["M01", "Satranç tahtası", "D2p", "10101010/01010101/10101010/01010101/10101010/01010101/10101010/01010101", 80], ["M02", "İç içe kareler", "D4", "00000000000/01111111110/01000000010/01011111010/01010001010/01010101010/01010001010/01011111010/01000000010/01111111110/00000000000", 94], ["M03", "Tuğla örgüsü", "C1", "100000100000/100000100000/111111111111/000100000100/000100000100/111111111111/100000100000/100000100000/111111111111/000100000100/000100000100/111111111111", 344], ["M04", "Balıksırtı", "C1", "110011001100/011001011001/001100110011/100110100110/110011001100/011001011001/001100110011/100110100110/110011001100/011001011001/001100110011/100110100110", 344], ["M05", "Fırıldak", "C4", "1111100001/0111100011/0011100111/0001101111/0000111111/1111110000/1111011000/1110011100/1100011110/1000011111", 98], ["M06", "Haç karosu", "D4", "0111110111110/1000011100001/1000011100001/1000011100001/1000011100001/1111111111111/0111110111110/1111111111111/1000011100001/1000011100001/1000011100001/1000011100001/0111110111110", 116], ["M07", "Baklava ızgarası", "D4", "1000100010001/0101010101010/0010001000100/0101010101010/1000100010001/0101010101010/0010001000100/0101010101010/1000100010001/0101010101010/0010001000100/0101010101010/1000100010001", 116], ["M08", "Sekizgen-kare parke", "D4", "00111100111100/01000111100010/10000011000001/10000011000001/10000000000001/11000000000011/01110000001110/01110000001110/11000000000011/10000000000001/10000011000001/10000011000001/01000111100010/00111100111100", 120], ["Y01", "Yıldız plaka", "D2", "001000100/001000100/000101000/000111000/111111111/000111000/000101000/001000100/001000100", 94], ["Y02", "Yıldız plaka, döndürülmüş", "D2", "000010000/000010000/110010011/001111100/000111000/001111100/110010011/000010000/000010000", 94], ["Y03", "Dendrit", "D2", "0000000000000/0001110111000/0001111111000/0000110110000/0011110111100/0101011101010/1111111111111/0101011101010/0011110111100/0000110110000/0001111111000/0001110111000/0000000000000", 158], ["Y04", "Dendrit, döndürülmüş", "D2", "0000001000000/0000011100000/0000101010000/0110111110110/0111101011110/0111111111110/0010011100100/0111111111110/0111101011110/0110111110110/0000101010000/0000011100000/0000001000000", 158], ["Y05", "Plakalı dendrit", "D2", "000000000000000/000111000111000/000011010110000/000111101111000/000111101111000/000100101001000/011100111001110/111111111111111/011100111001110/000100101001000/000111101111000/000111101111000/000011010110000/000111000111000/000000000000000", 196], ["Y06", "Sektör plaka", "D2", "00110001100/00110001100/00011011000/00011111000/00001110000/11111111111/00001110000/00011111000/00011011000/00110001100/00110001100", 124], ["Y07", "İnce dendrit", "D2", "000000000000000/000011000110000/000011010110000/000111101111000/000111101111000/000100101001000/010100101001010/111111111111111/010100101001010/000100101001000/000111101111000/000111101111000/000011010110000/000011000110000/000000000000000", 196], ["Y08", "İğne yıldız", "D2p", "00001000000/00001000000/00001000100/00001001000/11110110000/00001110000/00001101111/00010010000/00100010000/00000010000/00000010000", 124], ["P01", "Sierpiński halısı", "D4", "111111111/101101101/111111111/111000111/101000101/111000111/111111111/101101101/111111111", 74], ["P02", "Pascal üçgeni mod 2", "D1p", "11111111/10101010/11001100/10001000/11110000/10100000/11000000/10000000", 112], ["P03", "Daire", "D4", "00000100000/00111111100/01111111110/01111111110/01111111110/11111111111/01111111110/01111111110/01111111110/00111111100/00000100000", 94], ["P04", "Halka", "D4", "0000001000000/0001111111000/0011111111100/0111000001110/0110000000110/0110000000110/1110000000111/0110000000110/0110000000110/0111000001110/0011111111100/0001111111000/0000001000000", 116], ["P05", "Baklava halka", "D4", "0000001000000/0000010100000/0000101010000/0001010101000/0010100010100/0101000001010/1010000000101/0101000001010/0010100010100/0001010101000/0000101010000/0000010100000/0000001000000", 116], ["P06", "x² + y² ≡ 0 (mod 5)", "D4", "0001100011000/0100001000010/0001100011000/1010010100101/1010010100101/0001100011000/0100001000010/0001100011000/1010010100101/1010010100101/0001100011000/0100001000010/0001100011000", 116], ["P07", "i AND j = 0", "D1p", "11111111/10101010/11001100/10001000/11110000/10100000/11000000/10000000", 112], ["P08", "Dikdörtgen sarmal", "C1", "11111111111/00000000001/10111111101/10000000101/10101110101/10100010101/10101110101/10100000101/10111111101/10000000001/11111111111", 294]];
+const SINIF = {S:'Selçuklu yıldızı',K:'Kilim motifi',M:'Mozaik',Y:'Kar tanesi',P:'Piksel resim'};
+const GR = [
+  ['C1','C₁','simetri yok',['e']],
+  ['C2','C₂','180° dönme',['e','r2']],
+  ['D1','D₁','dikey eksen',['e','v']],
+  ['D1p','D₁′','köşegen',['e','d']],
+  ['D2','D₂','iki eksen',['e','r2','v','h']],
+  ['D2p','D₂′','iki köşegen',['e','r2','d','a']],
+  ['C4','C₄','90° dönme',['e','r1','r2','r3']],
+  ['D4','D₄','tam kare',['e','r1','r2','r3','v','h','d','a']]
+];
+const ORB = ['#e9a23b','#59b4e6','#e4566a','#5cc27a','#a77be8','#f1d23e','#ef7d3c','#3fb7a5','#d56bc4','#8aa7e8'];
+const $ = id => document.getElementById(id);
+const st = {n:9, g:'D4', pen:'orb', col:true, bal:false, c:[], hist:[]};
+
+function el(n){const m=n-1;return {e:(i,j)=>[i,j],r1:(i,j)=>[j,m-i],r2:(i,j)=>[m-i,m-j],r3:(i,j)=>[m-j,i],v:(i,j)=>[i,m-j],h:(i,j)=>[m-i,j],d:(i,j)=>[j,i],a:(i,j)=>[m-j,m-i]};}
+function grp(id){return GR.find(g=>g[0]===id);}
+function orbits(n,gid){
+  const E=el(n), fs=grp(gid)[3].map(k=>E[k]); const id=Array(n*n).fill(-1); let k=0;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){ if(id[i*n+j]>=0)continue; for(const f of fs){const [a,b]=f(i,j); id[a*n+b]=k;} k++; }
+  return {id,k};
+}
+function lineOrbits(n,gid){
+  const E=el(n), fs=grp(gid)[3].map(k=>E[k]); const key=(t,x)=>t+x; const seen=new Set(); const orbs=[];
+  const lineCells=(t,x)=>{const c=[];for(let y=0;y<n;y++)c.push(t==='R'?[x,y]:[y,x]);return c;};
+  const ident=cells=>{const rs=new Set(cells.map(c=>c[0])),cs=new Set(cells.map(c=>c[1]));return rs.size===1?['R',[...rs][0]]:['S',[...cs][0]];};
+  for(const t of ['R','S'])for(let x=0;x<n;x++){ if(seen.has(key(t,x)))continue; const o=[];
+    for(const f of fs){const im=ident(lineCells(t,x).map(([a,b])=>f(a,b)));const kk=key(im[0],im[1]);if(!seen.has(kk)){seen.add(kk);o.push(im);}}
+    orbs.push(o); }
+  return orbs;
+}
+function stab(n,c){
+  const E=el(n); const ok=Object.keys(E).filter(k=>{for(let i=0;i<n;i++)for(let j=0;j<n;j++){const [a,b]=E[k](i,j);if(c[i*n+j]!==c[a*n+b])return false;}return true;});
+  const s=new Set(ok); let best='C1';
+  for(const g of GR){ if(g[3].every(k=>s.has(k)) && g[3].length>=grp(best)[3].length) best=g[0]; }
+  // D1 / D1' yatay ve diğer köşegen için
+  if(best==='C1'){ if(s.has('h'))best='D1'; else if(s.has('a'))best='D1p'; }
+  if(best==='C2'&&s.has('h')&&s.has('v'))best='D2';
+  return best;
+}
+function badCells(n,c,gid){
+  const E=el(n), fs=grp(gid)[3].map(k=>E[k]); const bad=new Set();
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++)for(const f of fs){const [a,b]=f(i,j); if(c[i*n+j]!==c[a*n+b]){bad.add(i*n+j);}}
+  return bad;
+}
+function clues(arr){const out=[];let r=0;for(const v of arr){if(v)r++;else if(r){out.push(r);r=0;}}if(r)out.push(r);return out.length?out:[0];}
+function calc(){
+  const n=st.n, c=st.c, gid=st.g, o=orbits(n,gid), L=lineOrbits(n,gid);
+  let rz=0,rs=0; const rep=[];
+  const mixed=[];
+  for(const orb of L){ const hasR=orb.some(x=>x[0]==='R'), hasS=orb.some(x=>x[0]==='S');
+    if(st.bal&&hasR&&hasS){mixed.push(orb);continue;}
+    const pick=orb.find(x=>x[0]==='R')||orb[0]; rep.push(pick); pick[0]==='R'?rz++:rs++; }
+  for(const orb of mixed){ const want=rz<=rs?'R':'S'; const pick=orb.find(x=>x[0]===want); rep.push(pick); want==='R'?rz++:rs++; }
+  const r=L.length, U=n*r-rz*rs;
+  const white=c.filter(v=>!v).length;
+  let wR=0; for(const [t,x] of rep){for(let y=0;y<n;y++){const v=t==='R'?c[x*n+y]:c[y*n+x]; if(!v)wR++;}}
+  return {o,L,rep,r,U,rz,rs,K0:2*n*n+2*n+6,KA:2*o.k+4*n+8,KB:2*U+2*n+8,S0:n*n+4*n+2*white,SA:n*r+3*r+wR,SB:o.k+2*r+wR};
+}
+function save(){ try{localStorage.setItem('gizli-desen',JSON.stringify({n:st.n,g:st.g,c:st.c}));}catch(e){} window.claude?.hot?.snapshot?.(()=>({n:st.n,g:st.g,c:st.c})); }
+function push(){ st.hist.push(st.c.slice()); if(st.hist.length>60)st.hist.shift(); }
+
+function drawBoard(){
+  const n=st.n, c=st.c, R=calc(), bad=badCells(n,c,st.g), repSet=new Set(R.rep.map(x=>x.join('')));
+  const b=$('tahta'); b.style.gridTemplateColumns=`auto repeat(${n},minmax(0,1fr))`;
+  const cols=[...Array(n)].map((_,j)=>clues([...Array(n)].map((_,i)=>c[i*n+j])));
+  let h='<div></div>'+cols.map((cl,j)=>`<div class="cl" style="${repSet.has('S'+j)?'color:var(--red);font-weight:600':''}">${cl.join('<br>')}</div>`).join('');
+  for(let i=0;i<n;i++){
+    const rc=clues(c.slice(i*n,i*n+n));
+    h+=`<div class="rl" style="${repSet.has('R'+i)?'color:var(--red);font-weight:600':''}">${rc.join(' ')}</div>`;
+    for(let j=0;j<n;j++){
+      const k=i*n+j, v=c[k], oc=ORB[R.o.id[k]%ORB.length];
+      const bg = v?'#14222a':'#f4f1e8', sh = st.col?`box-shadow:inset 0 0 0 4px ${oc}`:'';
+      h+=`<button type="button" class="cell${bad.has(k)?' bad':''}" data-k="${k}" style="background:${bg};${sh}" aria-label="Satır ${i+1}, sütun ${j+1}: ${v?'siyah':'beyaz'}"></button>`;
+    }
+  }
+  b.innerHTML=h;
+  // sonuçlar
+  const sg=stab(n,c); const G=grp(st.g);
+  const inv=bad.size===0;
+  $('durum').textContent = inv ? `Desen ${G[1]} altında değişmez` : `Desen ${G[1]} altında değişmez değil`;
+  $('durum').className = inv?'ok':'no';
+  $('durum2').textContent = inv ? `Kırmızı ipuçları kontrol edilecek temsilci doğrulardır (${R.r} doğru). Diğerleri aktarım teoremiyle doğru olur.` : `Kırmızı çerçeveli hücreler simetriyi bozuyor. “Yörüngeyi boya” kalemiyle düzelt ya da desenin kendi grubunu (${grp(sg)[1]}) seç.`;
+  $('kYor').textContent=R.o.k; $('kDog').textContent=`${R.r} / ${2*n}`; $('kSim').textContent=grp(sg)[1];
+  const mx=Math.max(R.K0,R.KA,R.KB);
+  const row=(lab,v,col,m)=>`<div class="rw"><span>${lab}</span><i><b style="width:${(100*v/m).toFixed(1)}%;background:${col}"></b></i><em>${inv||lab.startsWith('Sim')?v:'–'}</em></div>`;
+  $('kartlar').innerHTML=row('Simetrisiz',R.K0,'#8a9aa0',mx)+row('Varyant A',R.KA,'var(--red)',mx)+row('Varyant B',R.KB,'var(--tqx)',mx);
+  const ms=Math.max(R.S0,R.SA,R.SB);
+  $('karis').innerHTML=row('Simetrisiz',R.S0,'#8a9aa0',ms)+row('Varyant A',R.SA,'var(--red)',ms)+row('Varyant B',R.SB,'var(--tqx)',ms);
+  cozumYaz(inv);
+  save();
+}
+
+function rowPats(n,cl){const out=[];const need=cl[0]===0?[]:cl;
+  (function rec(pos,k,arr){ if(k===need.length){out.push(arr.concat(Array(n-arr.length).fill(0)));return;}
+    const rest=need.slice(k+1).reduce((a,b)=>a+b+1,0);
+    for(let s=pos;s+need[k]+rest<=n;s++){const a=arr.concat(Array(s-arr.length).fill(0),Array(need[k]).fill(1));if(k<need.length-1)a.push(0);rec(a.length,k+1,a);} })(0,0,[]);
+  return out;}
+function colOK(bits,cl,n){const need=cl[0]===0?[]:cl;let runs=[],r=0;for(const b of bits){if(b)r++;else if(r){runs.push(r);r=0;}}
+  const k=bits.length, open=r>0;
+  for(let i=0;i<runs.length;i++)if(runs[i]!==need[i])return false;
+  let used=runs.length;
+  if(open){if(used>=need.length||r>need[used])return false; if(k===n&&r!==need[used])return false; const remCells=n-k, remNeed=(need[used]-r)+need.slice(used+1).reduce((a,b)=>a+b+1,0); if(remNeed>remCells)return false; if(k===n)used++;}
+  else { const remCells=n-k, remNeed=need.slice(used).reduce((a,b)=>a+b+1,0)-1; if(used<need.length&&remNeed>remCells)return false; }
+  if(k===n&&used!==need.length&&!open)return false;
+  return true;}
+function cozumSay(n,c,gid){
+  const rc=[...Array(n)].map((_,i)=>clues(c.slice(i*n,i*n+n))), cc=[...Array(n)].map((_,j)=>clues([...Array(n)].map((_,i)=>c[i*n+j])));
+  const P=rc.map(cl=>rowPats(n,cl)); const E=el(n), fs=grp(gid)[3].map(k=>E[k]);
+  let all=0, sym=0, t0=performance.now(), stop=false; const grid=[];
+  (function rec(i){ if(stop)return; if(performance.now()-t0>1200){stop=true;return;}
+    if(i===n){all++; const flat=grid.flat(); let ok=true; for(const f of fs){for(let a=0;a<n&&ok;a++)for(let b=0;b<n;b++){const [x,y]=f(a,b);if(flat[a*n+b]!==flat[x*n+y]){ok=false;break;}}if(!ok)break;} if(ok)sym++; if(all>=50000)stop=true; return;}
+    for(const p of P[i]){grid[i]=p; let good=true; for(let j=0;j<n;j++){if(!colOK(grid.slice(0,i+1).map(r=>r[j]),cc[j],n)){good=false;break;}} if(good)rec(i+1); if(stop)return;} })(0);
+  return {all,sym,stop};}
+function cozumYaz(inv){
+  const box=$('cozum');
+  if(st.n>7){box.textContent='Çözüm sayısı küçük ızgaralarda hesaplanır: boyutu 7 × 7 ya da daha küçük seç.';return;}
+  if(!inv){box.textContent='Önce desen seçilen simetri altında değişmez olmalı.';return;}
+  const r=cozumSay(st.n,st.c,st.g);
+  if(r.stop){box.textContent='Bu ipuçlarının çözümleri zaman sınırı içinde sayılamadı.';return;}
+  const I=Math.log2(r.all/r.sym);
+  box.innerHTML=`Bu satır ve sütun ipuçlarını sağlayan <strong>${r.all}</strong> desen var; bunların <strong>${r.sym}</strong> tanesi ${grp(st.g)[1]} altında değişmez. Simetriyi açıklamak olası çözümleri ${I<1e-9?'azaltmaz':`<strong>${I.toFixed(2).replace('.',',')} bit</strong> azaltır`}${r.sym===1&&r.all>1?' ve deseni tek başına belirler':''}.`;
+}
+function toggle(k){
+  push(); const n=st.n, nv=st.c[k]?0:1;
+  if(st.pen==='orb'){ const o=orbits(n,st.g).id, oi=o[k]; for(let q=0;q<n*n;q++) if(o[q]===oi) st.c[q]=nv; }
+  else st.c[k]=nv;
+  drawBoard();
+}
+function setN(n,c){ st.n=n; st.c=c||Array(n*n).fill(0); st.hist=[]; $('boyut').value=n; drawBoard(); }
+function loadMotif(code){
+  const m=MOT.find(x=>x[0]===code); if(!m)return;
+  const rows=m[3].split('/'), n=rows.length, c=[]; rows.forEach(r=>[...r].forEach(ch=>c.push(ch==='1'?1:0)));
+  const E=el(n), has=k=>{for(let i=0;i<n;i++)for(let j=0;j<n;j++){const [a,b]=E[k](i,j);if(c[i*n+j]!==c[a*n+b])return false;}return true;};
+  let cc=c; if(has('h')&&!has('v')) cc=c.map((_,q)=>c[(q%n)*n+Math.floor(q/n)]); else if(has('a')&&!has('d')) cc=c.map((_,q)=>{const i=Math.floor(q/n),j=q%n;return c[j*n+(n-1-i)];});
+  st.n=n; st.c=cc; st.hist=[]; st.g=stab(n,cc); $('boyut').value=n; $('hazir').value=code; drawGroups(); drawBoard();
+}
+function drawGroups(){
+  $('gruplar').innerHTML=GR.map(g=>`<button type="button" data-g="${g[0]}" class="${g[0]===st.g?'on':''}" aria-pressed="${g[0]===st.g}"><b>${g[1]}</b><span>${g[2]}</span></button>`).join('');
+}
+
+// ---- denetimler
+$('boyut').innerHTML=[...Array(11)].map((_,i)=>`<option value="${i+4}">${i+4} × ${i+4}</option>`).join('');
+$('hazir').innerHTML='<option value="">Motif seç…</option>'+MOT.map(m=>`<option value="${m[0]}">${m[0]} · ${m[1]}</option>`).join('');
+$('boyut').addEventListener('change',e=>{$('hazir').value='';setN(+e.target.value);});
+$('hazir').addEventListener('change',e=>e.target.value&&loadMotif(e.target.value));
+$('gruplar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.g=b.dataset.g;drawGroups();drawBoard();});
+let painting=null;
+$('tahta').addEventListener('pointerdown',e=>{const b=e.target.closest('.cell');if(!b)return;e.preventDefault();toggle(+b.dataset.k);painting=st.c[+b.dataset.k];});
+$('tahta').addEventListener('pointerover',e=>{if(painting===null||st.pen!=='cell')return;const b=e.target.closest('.cell');if(!b)return;const k=+b.dataset.k;if(st.c[k]!==painting){st.c[k]=painting;drawBoard();}});
+addEventListener('pointerup',()=>painting=null);
+$('tahta').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('cell')){e.preventDefault();toggle(+e.target.dataset.k);}});
+const pen=p=>{st.pen=p;$('kalemY').classList.toggle('on',p==='orb');$('kalemH').classList.toggle('on',p==='cell');};
+$('kalemY').addEventListener('click',()=>pen('orb'));$('kalemH').addEventListener('click',()=>pen('cell'));
+$('renkler').addEventListener('click',()=>{st.col=!st.col;$('renkler').classList.toggle('on',st.col);
+$('dengeli').addEventListener('change',e=>{st.bal=e.target.checked;drawBoard();});
+const navObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){for(const a of document.querySelectorAll('nav .l a'))a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id);}},{rootMargin:'-45% 0px -50% 0px'});
+for(const id of ['video','dene','nasil','motifler','bulgular','materyaller']){const x=$(id);if(x)navObs.observe(x);}drawBoard();});
+$('geri').addEventListener('click',()=>{if(st.hist.length){st.c=st.hist.pop();drawBoard();}});
+$('temizle').addEventListener('click',()=>{push();st.c=Array(st.n*st.n).fill(0);drawBoard();});
+$('rastgele').addEventListener('click',()=>{push();const o=orbits(st.n,st.g);const v=[...Array(o.k)].map(()=>Math.random()<.45?1:0);st.c=o.id.map(i=>v[i]);drawBoard();});
+$('renkler').classList.toggle('on',st.col);
+
+// ---- galeri
+const classes=['Tümü',...Object.values(SINIF)];
+let filt='Tümü';
+function drawGal(){
+  $('sinif').innerHTML=classes.map(c=>`<button type="button" class="${c===filt?'on':''}" data-c="${c}">${c}</button>`).join('');
+  const list=MOT.filter(m=>filt==='Tümü'||SINIF[m[0][0]]===filt);
+  $('galeri').innerHTML=list.map(m=>`<button type="button" data-m="${m[0]}"><canvas width="120" height="120" data-p="${m[3]}"></canvas><b>${m[1]}</b><span>${m[0]} · ${grp(m[2])[1]}<span class="nw">${m[4]} / ${2*m[3].split('/').length**2+2*m[3].split('/').length+6} kart</span>${m[0]==='P07'?' · P02 ile aynı ızgara':''}${m[0]==='P02'?' · P07 ile aynı ızgara':''}</span></button>`).join('');
+  const ink=getComputedStyle(document.body).color;
+  for(const cv of $('galeri').querySelectorAll('canvas')){
+    const rows=cv.dataset.p.split('/'),n=rows.length,s=120/n,x=cv.getContext('2d');
+    x.fillStyle='#f4f1e8';x.fillRect(0,0,120,120);
+    rows.forEach((r,i)=>[...r].forEach((ch,j)=>{if(ch==='1'){x.fillStyle='#0e7480';x.fillRect(j*s+.5,i*s+.5,s-1,s-1);}}));
+  }
+}
+$('sinif').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.c;drawGal();});
+$('galeri').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;loadMotif(b.dataset.m);$('dene').scrollIntoView();});
+drawGal();
+
+// ---- bulgular çubukları
+const hb=(lab,v,m,col)=>`<div class="hb"><span>${lab}</span><i><b style="width:${100*v/m}%;background:${col}"></b></i><em>${v}</em></div>`;
+$('cmpK').innerHTML=hb('Simetrisiz',150,150,'#8a9aa0')+hb('Varyant B',88,150,'var(--tqx)')+hb('Varyant A',60,150,'var(--red)');
+$('cmpG').innerHTML=hb('Simetri yok',168,168,'#8a9aa0')+hb('Köşegen (D₁′)',112,168,'var(--tqx)')+hb('Dikey eksen (D₁)',104,168,'var(--tqx)')+hb('180° (C₂)',104,168,'var(--tqx)');
+
+// ---- giriş sahnesi: temsilî çizim → ızgara
+{
+const cv=$('sahne'), cx=cv.getContext('2d');
+const I='#f6efe0';
+const SAHNE=[
+  {kod:'S01', ad:'Selçuklu yıldızı', alt:'Sekiz kollu yıldız {8/3}', zemin:'#1c3f86', renk:'#20a8ae', ciz:selcuklu},
+  {kod:'K03', ad:'Göz, Şenkaya kilimi', alt:'Şenkaya kilim motifi (Ergüder, 2011)', zemin:'#9e2c25', renk:'#23315e', ciz:goz},
+  {kod:'K05', ad:'Bereket, Şenkaya kilimi', alt:'Şenkaya kilim motifi (Ergüder, 2011)', zemin:'#20305c', renk:'#c23a2b', ciz:bereket},
+  {kod:'M08', ad:'Sekizgen-kare parke', alt:'Çini ve mozaik döşemesi', zemin:I, renk:'#167f86', ciz:parke},
+  {kod:'Y03', ad:'Kar tanesi', alt:'Altı kollu dendrit', zemin:'#0b2a4a', renk:'#e9f3ff', ciz:kar}
+];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let idx=0, t0=performance.now(), playing=!reduce, raf=0, W=0, H=0;
+const DUR=6200;
+function boyut(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=Math.max(1,Math.round(r.width*d));H=Math.max(1,Math.round(r.height*d));cv.width=W;cv.height=H;}
+const ro=new ResizeObserver(()=>{boyut();if(!playing)ciz(4000);});ro.observe(cv);
+function poly(pts){cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();}
+function elmas(r){return [[0,-r],[r,0],[0,r],[-r,0]];}
+// birim kare [-1,1] içinde çizimler; p: belirme (0..1)
+function selcuklu(p){
+  const N=8,R=.92; const v=[...Array(N)].map((_,k)=>[R*Math.cos(k*Math.PI/4-Math.PI/8),R*Math.sin(k*Math.PI/4-Math.PI/8)]);
+  const st=[];for(let k=0;k<N;k++){st.push(v[(k*3)%N]);}
+  cx.globalAlpha=p; cx.fillStyle='#20a8ae';
+  // {8/3} yıldız: dış uçlar ve iç köşeler
+  const s=[];for(let k=0;k<16;k++){const r=k%2?.48:.92,a=k*Math.PI/8-Math.PI/2;s.push([r*Math.cos(a),r*Math.sin(a)]);}
+  poly(s);cx.fill();
+  cx.fillStyle=I;poly([...Array(8)].map((_,k)=>[.36*Math.cos(k*Math.PI/4+Math.PI/8),.36*Math.sin(k*Math.PI/4+Math.PI/8)]));cx.fill();
+  cx.fillStyle='#1c3f86';for(const a of [0,Math.PI/4]){cx.save();cx.rotate(a);cx.fillRect(-.17,-.17,.34,.34);cx.restore();}
+  cx.fillStyle='#e0b44a';cx.beginPath();cx.arc(0,0,.07,0,7);cx.fill();
+  for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]]){cx.save();cx.translate(x,y);cx.fillStyle='#20a8ae';const q=[];for(let k=0;k<16;k++){const r=k%2?.22:.42,a=k*Math.PI/8;q.push([r*Math.cos(a),r*Math.sin(a)]);}poly(q);cx.fill();cx.restore();}
+  cx.globalAlpha=1; cx.strokeStyle='#fff'; cx.lineWidth=.022; cx.lineJoin='round';
+  dash(()=>{poly(s);},p,9.5);
+  dash(()=>{for(let k=0;k<8;k++){cx.moveTo(0,0);cx.lineTo(.92*Math.cos(k*Math.PI/4-Math.PI/2),.92*Math.sin(k*Math.PI/4-Math.PI/2));}},p,7.5,.35);
+}
+function goz(p){
+  cx.globalAlpha=p;
+  const lay=[[.92,'#23315e'],[.66,'#d9a441'],[.42,I],[.2,'#9e2c25']];
+  for(const [r,c] of lay){cx.fillStyle=c;poly(elmas(r));cx.fill();}
+  cx.fillStyle='#23315e';
+  for(const [sx,sy] of [[1,1],[1,-1],[-1,1],[-1,-1]]){cx.save();cx.scale(sx,sy);
+    for(let k=1;k<4;k++){const x=k*.23,y=.92-k*.23;cx.fillRect(x-.03,y,.06,.16);cx.fillRect(x-.03,y+.13,.16,.06);}cx.restore();}
+  cx.fillStyle=I;for(let k=-4;k<=4;k++){poly([[k*.24-.12,-1],[k*.24,-.9],[k*.24+.12,-1]]);cx.fill();poly([[k*.24-.12,1],[k*.24,.9],[k*.24+.12,1]]);cx.fill();}
+  cx.globalAlpha=1;cx.strokeStyle=I;cx.lineWidth=.02;dash(()=>{for(const [r] of lay){poly(elmas(r));}},p,12.5);
+}
+function bereket(p){
+  cx.globalAlpha=p;cx.fillStyle='#c23a2b';
+  const w=.13;cx.fillRect(-w/2,-.9,w,1.8);cx.fillRect(-.9,-w/2,1.8,w);
+  for(const [sx,sy] of [[1,1],[1,-1],[-1,1],[-1,-1]]){cx.save();cx.scale(sx,sy);
+    cx.fillRect(.5,.06,w,.36);cx.fillRect(.5,.36,.32,w);cx.fillRect(.06,.5,.36,w);cx.fillRect(.36,.5,w,.32);cx.restore();}
+  cx.fillStyle='#e0b44a';poly(elmas(.3));cx.fill();cx.fillStyle=I;poly(elmas(.15));cx.fill();
+  cx.globalAlpha=1;cx.strokeStyle=I;cx.lineWidth=.02;dash(()=>{poly(elmas(.3));cx.moveTo(0,-.9);cx.lineTo(0,.9);cx.moveTo(-.9,0);cx.lineTo(.9,0);},p,5.5);
+}
+function parke(p){
+  cx.globalAlpha=p;const a=.42,o=a/(1+Math.SQRT2)*Math.SQRT2/2*1.0;
+  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const x=i*.84,y=j*.84,r=.42,c=r*Math.tan(Math.PI/8),k=.93;
+    cx.fillStyle='#167f86';poly([[x-c*k,y-r*k],[x+c*k,y-r*k],[x+r*k,y-c*k],[x+r*k,y+c*k],[x+c*k,y+r*k],[x-c*k,y+r*k],[x-r*k,y+c*k],[x-r*k,y-c*k]]);cx.fill();if(0)poly([[x-c,y-r],[x+c,y-r],[x+r,y-c],[x+r,y+c],[x+c,y+r],[x-c,y+r],[x-r,y+c],[x-r,y-c]]);cx.fill();
+    cx.fillStyle='#1c3f86';const q=.42-c;poly([[x+.42,y+.42-q],[x+.42+q,y+.42],[x+.42,y+.42+q],[x+.42-q,y+.42]]);cx.fill();}
+  cx.globalAlpha=1;cx.strokeStyle='#fff';cx.lineWidth=.018;dash(()=>{for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const x=i*.84,y=j*.84,r=.42,c=r*Math.tan(Math.PI/8);poly([[x-c,y-r],[x+c,y-r],[x+r,y-c],[x+r,y+c],[x+c,y+r],[x-c,y+r],[x-r,y+c],[x-r,y-c]]);}},p,70);
+}
+function kar(p){
+  cx.strokeStyle='#e9f3ff';cx.lineCap='round';
+  const arm=()=>{cx.moveTo(0,0);cx.lineTo(0,-.9);for(const d of [.3,.52,.72]){const l=.34-d*.25;cx.moveTo(0,-d);cx.lineTo(l*.87,-d-l*.5);cx.moveTo(0,-d);cx.lineTo(-l*.87,-d-l*.5);}};
+  for(const [lw,al] of [[.09,.12],[.05,.25],[.022,1]]){cx.lineWidth=lw;cx.globalAlpha=al;dash(()=>{for(let k=0;k<6;k++){cx.save();cx.rotate(k*Math.PI/3);arm();cx.restore();}},p,15);}
+  cx.globalAlpha=1;
+}
+function dash(path,p,n,ofs=0){cx.save();cx.beginPath();path();const L=n;cx.setLineDash([L*Math.min(1,Math.max(0,p*1.25-ofs)),L]);cx.stroke();cx.restore();}
+
+const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+function ciz(ms){
+  const S=SAHNE[idx], m=MOT.find(x=>x[0]===S.kod), rows=m[3].split('/'), n=rows.length;
+  cx.setTransform(1,0,0,1,0,0);cx.fillStyle=S.zemin;cx.fillRect(0,0,W,H);
+  const side=Math.min(W,H)*.78, ox=W/2, oy=H/2;
+  const pDraw=ease(ms/1800), pGrid=ease((ms-2300)/1300), fade=1-ease((ms-DUR+500)/500);
+  // parlama halkası
+  const g=cx.createRadialGradient(ox,oy,side*.1,ox,oy,side*.75);g.addColorStop(0,'rgba(255,255,255,'+(.16*pDraw*(1-pGrid*.6))+')');g.addColorStop(1,'rgba(255,255,255,0)');
+  cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  cx.save();cx.globalAlpha=fade;
+  // temsilî çizim
+  cx.save();cx.translate(ox,oy);cx.scale(side/2,side/2);cx.beginPath();cx.rect(-1,-1,2,2);cx.clip();
+  cx.globalAlpha=fade*(1-.82*pGrid);S.ciz(pDraw);cx.restore();
+  // ızgara
+  const s=side/n, x0=ox-side/2, y0=oy-side/2, mid=(n-1)/2, maxd=Math.hypot(mid,mid)||1;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+    const d=Math.hypot(i-mid,j-mid)/maxd, a=ease((pGrid*1.6-d*.6)), on=rows[i][j]==='1';
+    if(a<=0)continue; const sz=s*(.35+.6*a);
+    cx.globalAlpha=fade*a*(on?1:.82); cx.fillStyle=on?S.renk:(S.zemin===I?'#e8dfcb':'rgba(255,255,255,.1)');
+    cx.fillRect(x0+j*s+(s-sz)/2,y0+i*s+(s-sz)/2,sz-1,sz-1);
+  }
+  cx.restore();
+  $('mAd').textContent=S.ad;
+  $('mBilgi').textContent= pGrid<.5 ? `Temsilî çizim · ${S.alt}` : `Projedeki hâli: ${n} × ${n} ızgara · ${grp(m[2])[1]} simetrisi · ${m[4]} kart`;
+}
+const icon=p=>p?'<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" fill="currentColor"/></svg>':'<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg>';
+function dots(){$('noktalar').innerHTML=SAHNE.map((s,i)=>`<button type="button" class="${i===idx?'on':''}" data-i="${i}" aria-label="${s.ad}">${i+1}</button>`).join('');}
+function loop(now){let ms=now-t0;if(ms>DUR){idx=(idx+1)%SAHNE.length;t0=now;ms=0;dots();}ciz(ms);if(playing)raf=requestAnimationFrame(loop);}
+function play(on){playing=on;$('durdur').innerHTML=icon(on);$('durdur').setAttribute('aria-label',on?'Animasyonu durdur':'Animasyonu oynat');cancelAnimationFrame(raf);if(on){t0=performance.now()-Math.min(4000,0);raf=requestAnimationFrame(loop);}else ciz(4000);}
+$('noktalar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;idx=+b.dataset.i;dots();t0=performance.now();if(!playing)ciz(4000);});
+$('durdur').addEventListener('click',()=>play(!playing));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){cancelAnimationFrame(raf);}else if(playing){t0=performance.now();raf=requestAnimationFrame(loop);}});
+boyut();dots();play(playing);
+}
+
+// ---- başlangıç
+let start=null; try{start=JSON.parse(localStorage.getItem('gizli-desen'));}catch(e){}
+const boot=d=>{ if(d&&d.n&&d.c&&d.c.length===d.n*d.n){st.n=d.n;st.c=d.c;st.g=d.g||'D4';$('boyut').value=st.n;drawGroups();drawBoard();} else loadMotif('K03'); };
+window.claude?.hot?.ready ? window.claude.hot.ready(d=>boot(d&&d.n?d:start)) : boot(start);
+
+// ---- indirmeler (yalnızca izin verilen görüntülemelerde)
+(async()=>{
+  const dl = await window.claude?.use?.('downloads');
+  if(!dl) return;
+  
+  for(const id of ['indirPng','indirCsv','indirSablon']) $(id).hidden=false;
+  const enc=s=>new TextEncoder().encode(s);
+  $('indirCsv').addEventListener('click',async()=>{const R=calc();const t=`olcu;deger\nizgara;${st.n}x${st.n}\ngrup;${grp(st.g)[1]}\nhucre_yorungesi;${R.o.k}\ntemsilci_dogru;${R.r}\nK0;${R.K0}\nK_A;${R.KA}\nK_B;${R.KB}\nS0;${R.S0}\nS_A;${R.SA}\nS_B;${R.SB}\ndesen;${[...Array(st.n)].map((_,i)=>st.c.slice(i*st.n,i*st.n+st.n).join('')).join('/')}\n`;try{await dl.save({filename:'desen_hesap.csv',data:enc(t)});}catch(e){}});
+  $('indirPng').addEventListener('click',async()=>{const n=st.n,s=40,cv=document.createElement('canvas');cv.width=cv.height=n*s;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,n*s,n*s);for(let i=0;i<n;i++)for(let j=0;j<n;j++){x.fillStyle=st.c[i*n+j]?'#14222a':'#f4f1e8';x.fillRect(j*s+1,i*s+1,s-2,s-2);}const b=await new Promise(r=>cv.toBlob(r,'image/png'));try{await dl.save({filename:'desen.png',data:new Uint8Array(await b.arrayBuffer())});}catch(e){}});
+  $('indirSablon').addEventListener('click',async()=>{
+    const W=66,H=91,cols=3,rows=3,mm=v=>v.toFixed(1); const deck=[['♣',36,'#111'],['♥',45,'#c23a2b'],['♠',9,'#111'],['♦',9,'#c23a2b']];
+    const cards=deck.flatMap(([s,k,c])=>Array(k).fill([s,c])); const per=cols*rows, pages=Math.ceil(cards.length/per);
+    let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="${297*pages}mm" viewBox="0 0 210 ${297*pages}">`;
+    cards.forEach(([s,c],i)=>{const p=Math.floor(i/per),q=i%per,x=6+(q%cols)*W,y=p*297+10+Math.floor(q/cols)*H;svg+=`<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="#fff" stroke="#999" stroke-width=".2"/><text x="${mm(x+W/2)}" y="${mm(y+H/2+10)}" font-size="30" text-anchor="middle" fill="${c}" font-family="DejaVu Sans,Arial">${s}</text>`;});
+    svg+='</svg>'; try{await dl.save({filename:'kart_sablonu.svg',data:enc(svg)});}catch(e){}
+  });
+})();
+}
+</script>
+</body>
+</html>
