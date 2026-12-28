@@ -270,21 +270,30 @@ select,.btn{min-height:44px;border-radius:8px;border:1px solid var(--line);backg
 .big span{font-size:15px;color:var(--soft)}
 .cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);margin-top:10px}
 @media(max-width:860px){.cmp{grid-template-columns:minmax(0,1fr)}}
-.hb{display:grid;grid-template-columns:9em minmax(0,1fr) 3.5em;gap:12px;align-items:center;margin-bottom:12px;font-size:15px}
+.hb{display:grid;grid-template-columns:9em minmax(0,1fr) 4.2em;gap:12px;align-items:center;margin-bottom:12px;font-size:15px}
 .hb i{height:26px;border-radius:5px;background:var(--line);display:block}
 .hb i b{display:block;height:100%;border-radius:5px}
 .lim{margin-top:28px;background:var(--tq2);border-radius:14px;padding:20px 22px}.lim p{margin:0;max-width:none}
+.tb{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;margin-bottom:10px}.tb th,.tb td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}.tb th:first-child,.tb td:first-child{text-align:left}.tb th{font-weight:600;color:var(--soft);font-size:13.5px}.tb td:nth-child(3){color:var(--red);font-weight:600}
+.big+.big{margin-top:0}
 .hb em{font-style:normal;font-family:Sora,sans-serif;font-weight:600;font-size:18px;text-align:right}
 </style>
 <section class="band" id="bulgular">
   <div class="in">
-    <h2>Simetri kartları azaltır, ama bunun bir bedeli vardır</h2>
-    <p>Kart sayısı, grubun mertebesinden çok grubun hücreler ve doğrular üzerindeki etkisine bağlıdır. Simetrinin açıklanması olası çözüm kümesini büyütmez; bazı ipuçlarında deseni tek başına belirler. Bu, sıfır bilgi özelliğini bozmaz, çünkü simetri baştan açık bilgidir. Birim grup dışındaki her simetride, “önce satırlar” kuralıyla 7 × 7'den, dengeli seçimle 9 × 9'dan büyük her ızgarada iki varyant arasında kart–karıştırma ödünleşimi vardır.</p>
+    <h2>Simetri, çözümleri elemeden de kart kazandırabilir</h2>
+    <p>Kart sayısını grubun mertebesinden çok, grubun hücreleri ve doğruları nasıl eşlediği belirler. Simetrinin açıklanması olası çözüm kümesini büyütmez. Bazı ipuçlarında bu kümeyi daraltır, bazılarında ise bütün çözümler yerinde kalır. Her n ≥ 4 için tam iki çözümü olan ve iki çözümü de yarım dönüş altında değişmeyen bir desen ailesi kurduk. Bu ailede yarım dönüşün açıklanması hiçbir çözümü elemez ve Varyant A başlangıç yönteminden daha az kart kullanır.</p>
+    <p>İki varyant arasında kart ve karıştırma ödünleşimi vardır. Birim grup dışındaki her simetride bu ödünleşim “önce satırlar” kuralıyla 7 × 7'den, dengeli seçimle 9 × 9'dan itibaren görülür.</p>
     <div class="big">
-      <div class="hot"><strong>60 kart</strong><span>8 × 8, D₄ altında Varyant A; simetrisiz protokolde 150</span></div>
-      <div><strong>%79</strong><span>daha az karıştırma: 8 × 8, D₄ altında Varyant B, rastgele desenlerde ortalama. İki varyanttan biri seçilir; ikisinin kazancı birlikte alınamaz</span></div>
+      <div class="hot"><strong>65 / 70</strong><span>4 × 4'te yarım dönüşle uyumlu ve birden fazla çözümü olan 70 betimlemenin 65'inde bütün çözümler korunur. Kart sayısı 46'dan 40'a iner</span></div>
+      <div><strong>60 kart</strong><span>8 × 8, D₄ altında Varyant A. Simetrisiz protokolde 150 kart gerekir</span></div>
+      <div><strong>%79</strong><span>daha az karıştırma: 8 × 8, D₄ altında Varyant B, rastgele desenlerde ortalama. İki varyanttan biri seçilir, ikisinin kazancı birlikte alınamaz</span></div>
       <div><strong>0</strong><span>hatalı kabul: uzunluğu 9'a kadar bütün doğru–ipucu çiftlerinde (65 944) tam arama</span></div>
-      <div><strong>105</strong><span>fiziksel set denemesi; geçerli desenle bir doğrulama yaklaşık 5,5 dakika</span></div>
+    </div>
+    <div class="big">
+      <div class="hot"><strong>%50</strong><span>yarım dönüş altında Varyant A'nın kart tasarrufunun büyük ızgaralarda yaklaştığı sınır</span></div>
+      <div><strong>36 tur</strong><span>aynı 4 × 4 desende üç yöntemin süre karşılaştırması. Başlangıç yöntemine göre ortalama süre A'da %18,71, B'de %28,02 kısalır</span></div>
+      <div><strong>105</strong><span>fiziksel set denemesi. Geçerli desenle bir doğrulama yaklaşık 5,5 dakika sürer</span></div>
+      <div><strong>39 ızgara</strong><span>simetri taşıyan uygulama desenlerinde Varyant A ortalama kartların %41,8'ini, Varyant B karıştırmaların %31,5'ini kullanır</span></div>
     </div>
     <div class="cmp">
       <div>
@@ -294,10 +303,24 @@ select,.btn{min-height:44px;border-radius:8px;border:1px solid var(--line);backg
       <div>
         <h3>Aynı mertebe, farklı kazanç: 8 × 8, Varyant A</h3>
         <div id="cmpG"></div>
-        <p class="small">Üçü de 2. mertebeden grup; köşegen yansıması satırları sütunlarla eşleyerek kontrol edilecek doğru sayısını yarıya indirir, eksen yansıması indirmez.</p>
+        <p class="small">Üçü de 2. mertebeden gruptur. Köşegen yansıması satırları sütunlarla eşleyerek kontrol edilecek doğru sayısını yarıya indirir, eksen yansıması indirmez.</p>
       </div>
     </div>
-    <div class="lim"><h3>Sınırlılıklar</h3><p>Sonuçlar ideal kart modeli ve protokole uyan bir doğrulayıcı için geçerlidir. Yalnızca kare ızgaralar ve siyah-beyaz desenler incelenmiştir. Fiziksel denemeler setin uygulanabilirliğini gösterir; elle yapılan karıştırmaların kuramsal rastgelelik varsayımını tam sağladığını göstermez. Galerideki 40 kayıttan ikisi (P02, P07) aynı ızgarayı verdiği için 39 farklı ızgara vardır.</p></div>
+    <div class="cmp" style="margin-top:26px">
+      <div>
+        <h3>Aynı 4 × 4 desende ortalama süre (saniye)</h3>
+        <div id="cmpT"></div>
+        <p class="small">Üç öğrenci çifti, 12 blok, her blokta üç yöntem birer kez. Varyant A 12 bloğun tamamında, Varyant B 10 blokta başlangıç yönteminden hızlıdır. Varyant B en düşük ortalamaya ve en yüksek süre değişkenliğine sahiptir.</p>
+      </div>
+      <div>
+        <h3>İki çözümü koruyan aile: kart sayısı</h3>
+        <table class="tb"><thead><tr><th>n</th><th>Başlangıç</th><th>Varyant A</th><th>Varyant B</th></tr></thead>
+        <tbody><tr><td>4</td><td>46</td><td>40</td><td>40</td></tr><tr><td>5</td><td>66</td><td>54</td><td>60</td></tr><tr><td>6</td><td>90</td><td>68</td><td>74</td></tr><tr><td>8</td><td>150</td><td>104</td><td>120</td></tr></tbody></table>
+        <p class="small">Her boyutta üç yöntem de o boyuta ait iki çözümü korur. Karıştırma sayıları aynı sırayla n = 4 için 60, 42, 30 ve n = 8 için 220, 150, 110'dur.</p>
+      </div>
+    </div>
+    <div class="lim" style="background:var(--card);border:1px solid var(--line)"><h3>Kazancın bedeli olduğu örnek: baklava halka (P05)</h3><p>13 × 13 baklava halka deseninde D₄ açıklandığında kart sayısı 370'ten 116'ya iner. Aynı ipuçlarını sağlayan 6 308 701 242 730 çözümden ise yalnızca altısı D₄ koşulunu sağlar (yaklaşık 39,9 bit daralma). Bu yüzden bir uygulamada grup seçilirken kart sayısıyla birlikte kaç adayın kaldığı da belirtilmelidir.</p></div>
+    <div class="lim"><h3>Sınırlılıklar</h3><p>Sonuçlar ideal kart modeli ve protokole uyan bir doğrulayıcı için geçerlidir. Yalnızca kare ızgaralar ve siyah-beyaz desenler incelenmiştir. Fiziksel denemeler setin uygulanabilirliğini gösterir, elle yapılan karıştırmaların kuramsal rastgelelik varsayımını tam sağladığını göstermez. Süreler tek bir 4 × 4 desende üç öğrenci çiftiyle ölçülmüştür, tekrarlı ölçümler bağımsız değildir ve sıra ile kişi etkileri ayrılamaz. 65 / 70 oranı yalnızca 4 × 4 taramasına aittir. Bulgular başka motiflere ve ızgara türlerine genellenemez. Galerideki 40 kayıttan ikisi (P02, P07) aynı ızgarayı verdiği için 39 farklı ızgara vardır.</p></div>
   </div>
 </section>
 
@@ -345,7 +368,7 @@ footer .ref{flex-basis:100%;font-size:13.5px;color:#cfeaec;border-top:1px solid 
 </style>
 <footer class="band" style="padding-block:28px">
   <div class="in">
-    <div><b>Gizli Geometrik Örüntüler</b><br>TÜBİTAK 2204-A Lise Öğrencileri Araştırma Projeleri · Matematik · Algoritma Tasarımı ve Uygulamaları</div>
+    <div><b>Gizli Geometrik Örüntüler</b><br>Proje adı: Nonogramların Sıfır Bilgiyle Doğrulanmasında Simetri Tabanlı Kaynak Tasarrufu<br>TÜBİTAK 2204-A Lise Öğrencileri Araştırma Projeleri · Matematik · Algoritma Tasarımı ve Uygulamaları</div>
     <div>Son güncelleme: Aralık 2026<br>Site, video ve hesaplayıcı yapay zekâ desteğiyle hazırlanmış, proje ekibince kontrol edilmiştir.</div>
     <div class="ref"><b>Kaynaklar</b><br>Armstrong, M. A. (1988). <i>Groups and symmetry</i>. Springer.<br>Chien, Y.-F. ve Hon, W.-K. (2010). Cryptographic and physical zero-knowledge proof: From Sudoku to Nonogram. <i>FUN 2010</i> içinde (s. 102–112). Springer.<br>Ergüder, A. A. (2011). Şenkaya Yöresi'nde Bardız, Goşken ve Şabani dokumaları. <i>Arış, 6</i>, 40–59.<br>Mizuki, T. ve Sone, H. (2009). Six-card secure AND and four-card secure XOR. <i>FAW 2009</i> içinde (s. 358–369). Springer.</div>
   </div>
@@ -413,7 +436,7 @@ function calc(){
   let wR=0; for(const [t,x] of rep){for(let y=0;y<n;y++){const v=t==='R'?c[x*n+y]:c[y*n+x]; if(!v)wR++;}}
   return {o,L,rep,r,U,rz,rs,K0:2*n*n+2*n+6,KA:2*o.k+4*n+8,KB:2*U+2*n+8,S0:n*n+4*n+2*white,SA:n*r+3*r+wR,SB:o.k+2*r+wR};
 }
-function save(){ try{localStorage.setItem('gizli-desen',JSON.stringify({n:st.n,g:st.g,c:st.c}));}catch(e){} window.claude?.hot?.snapshot?.(()=>({n:st.n,g:st.g,c:st.c})); }
+function save(){ try{localStorage.setItem('gizli-desen',JSON.stringify({n:st.n,g:st.g,c:st.c}));}catch(e){} }
 function push(){ st.hist.push(st.c.slice()); if(st.hist.length>60)st.hist.shift(); }
 
 function drawBoard(){
@@ -536,8 +559,9 @@ $('galeri').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 drawGal();
 
 // ---- bulgular çubukları
-const hb=(lab,v,m,col)=>`<div class="hb"><span>${lab}</span><i><b style="width:${100*v/m}%;background:${col}"></b></i><em>${v}</em></div>`;
+const hb=(lab,v,m,col)=>`<div class="hb"><span>${lab}</span><i><b style="width:${100*v/m}%;background:${col}"></b></i><em>${String(v).replace('.',',')}</em></div>`;
 $('cmpK').innerHTML=hb('Simetrisiz',150,150,'#8a9aa0')+hb('Varyant B',88,150,'var(--tqx)')+hb('Varyant A',60,150,'var(--red)');
+$('cmpT').innerHTML=hb('Başlangıç',240.92,240.92,'#8a9aa0')+hb('Varyant A',195.83,240.92,'var(--red)')+hb('Varyant B',173.42,240.92,'var(--tqx)');
 $('cmpG').innerHTML=hb('Simetri yok',168,168,'#8a9aa0')+hb('Köşegen (D₁′)',112,168,'var(--tqx)')+hb('Dikey eksen (D₁)',104,168,'var(--tqx)')+hb('180° (C₂)',104,168,'var(--tqx)');
 
 // ---- giriş sahnesi: temsilî çizim → ızgara
@@ -645,13 +669,11 @@ boyut();dots();play(playing);
 // ---- başlangıç
 let start=null; try{start=JSON.parse(localStorage.getItem('gizli-desen'));}catch(e){}
 const boot=d=>{ if(d&&d.n&&d.c&&d.c.length===d.n*d.n){st.n=d.n;st.c=d.c;st.g=d.g||'D4';$('boyut').value=st.n;drawGroups();drawBoard();} else loadMotif('K03'); };
-window.claude?.hot?.ready ? window.claude.hot.ready(d=>boot(d&&d.n?d:start)) : boot(start);
+boot(start);
 
-// ---- indirmeler (yalnızca izin verilen görüntülemelerde)
+// ---- indirmeler
 (async()=>{
-  const dl = await window.claude?.use?.('downloads');
-  if(!dl) return;
-  
+  const dl = {save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data]));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);}};
   for(const id of ['indirPng','indirCsv','indirSablon']) $(id).hidden=false;
   const enc=s=>new TextEncoder().encode(s);
   $('indirCsv').addEventListener('click',async()=>{const R=calc();const t=`olcu;deger\nizgara;${st.n}x${st.n}\ngrup;${grp(st.g)[1]}\nhucre_yorungesi;${R.o.k}\ntemsilci_dogru;${R.r}\nK0;${R.K0}\nK_A;${R.KA}\nK_B;${R.KB}\nS0;${R.S0}\nS_A;${R.SA}\nS_B;${R.SB}\ndesen;${[...Array(st.n)].map((_,i)=>st.c.slice(i*st.n,i*st.n+st.n).join('')).join('/')}\n`;try{await dl.save({filename:'desen_hesap.csv',data:enc(t)});}catch(e){}});
